@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+
+        body {
+            background-color: rgb(246, 239, 231);
+            padding: 10px;
+        }
+
+        h1 {
+            margin-bottom: 15px;
+        }
+
+        .container {
+            max-width: 800px;
+            padding: 20px;
+            margin: auto;
+            background-color: white;
+            text-align: center;
+            border-radius: 12px;
+
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 6px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        textarea {
+            height: 100px;
+            width: 100%;
+            resize: vertical;
+        }
+
+        .form {
+            margin-bottom: 15px;
+        }
+
+        button {
+            color: white;
+            background-color: black;
+            width: 100%;
+            padding: 7px 12px;
+            font-size: 16px;
+            border-radius: 2px;
+            border: none;
+
+        }
+
+        .note-container {
+            gap: 12px;
+            margin: auto;
+            max-width: 800px;
+
+
+        }
+
+        .note {
+            background-color: white;
+            padding: 12px;
+            border-radius: 3px;
+            margin-top: 12px;
+            word-wrap: break-word;
+
+        }
+
+        .update-btn {
+            background-color: orange;
+            color: white;
+            padding: 5px;
+            border: none;
+            margin-top: 8px;
+            width: 103px;
+
+        }
+
+        .delete-btn {
+            background-color: red;
+            color: white;
+            padding: 5px;
+            border: none;
+            margin-top: 8px;
+            width: 103px;
+        }
+
+        .btn {
+            display: flex;
+            gap: 12px;
+            margin-top: 18px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Sticky Notes</h1>
+        <div class="form">
+            <input type="text" id="title" placeholder="Enter Title">
+        </div>
+        <div class="form">
+            <textarea type="text" id="text" value="Enter Title" placeholder="write......."></textarea>
+        </div>
+        <button onclick="addNote()">add notes</button>
+    </div>
+
+    <div class="note-container" id="notecontainer"></div>
+
+    <!-- script -->
+
+    <script>
+
+        let editnoteDiv = null
+        let editIndex = null
+        let notes = JSON.parse(localStorage.getItem("notes")) || [];
+        const addNote = () => {
+            let title = document.getElementById('title').value
+            let text = document.getElementById("text").value
+
+            if (text === "" || title === "") {
+                alert("please fill the notes")
+                return
+            }
+            let noteObj = {
+                title: title,
+                text: text
+            }
+
+            if (editnoteDiv !== null) {
+                editnoteDiv.querySelector('h1').innerText = title;
+                editnoteDiv.querySelector('p').innerText = text
+
+                notes[editIndex] = {
+                    title: title,
+                    text: text
+                }
+                localStorage.setItem("notes", JSON.stringify(notes))
+                editnoteDiv = null
+
+                editIndex = null
+            }
+            else {
+
+                let container = document.getElementById('notecontainer')
+
+                let notediv = document.createElement('div')
+                notediv.classList.add('note')
+
+                notediv.innerHTML = `
+            <h1>${title}</h1>
+            <p>${text}</p>
+            <div class="btn">
+                 <button onclick="editNote(this)" class="update-btn">Update</button>
+                 <button onclick="deleteNote(this)" class="delete-btn">Delete</button>
+            </div>
+            `;
+
+
+                container.appendChild(notediv)
+
+                notes.push(noteObj)
+                localStorage.setItem("notes", JSON.stringify(notes))
+            }
+
+            document.getElementById('title').value = ""
+            document.getElementById('text').value = ""
+
+        }
+
+        function deleteNote(button) {
+            let noteDiv = button.parentElement.parentElement
+            let title = noteDiv.querySelector('h1').innerText
+
+            notes = notes.filter(note => note.title !== title)
+            localStorage.setItem("notes", JSON.stringify(notes))
+            noteDiv.remove()
+
+        }
+
+        function editNote(button) {
+            let noteDiv = button.parentElement.parentElement;
+
+            let title = noteDiv.querySelector("h1").innerText;
+
+            let text = noteDiv.querySelector("p").innerText;
+
+            document.getElementById("title").value = title;
+
+            document.getElementById("text").value = text;
+
+            editnoteDiv = noteDiv;
+
+            // find index
+            editIndex = notes.findIndex(note => note.title === title)
+
+
+        }
+
+        notes.forEach(note => {
+            const container = document.getElementById("notecontainer")
+            let notesDiv = document.createElement("div")
+            notesDiv.classList.add('note')
+
+            notesDiv.innerHTML = `
+            <h1>${note.title}</h1>
+            <p>${note.text}</p>
+             <div class="btn">
+                 <button onclick="editNote(this)" class="update-btn">Update</button>
+                 <button onclick="deleteNote(this)" class="delete-btn">Delete</button>
+            </div> 
+            `;
+
+            container.appendChild(notesDiv)
+
+        });
+
+
+    </script>
+</body>
+
+</html>
