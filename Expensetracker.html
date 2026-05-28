@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        body {
+            background-color: black;
+            /* color: white; */
+            padding: 30px
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .balance-box {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            flex: 1;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+
+        }
+
+        .income {
+            background-color: green;
+        }
+
+        .expense {
+            background-color: red;
+        }
+
+        .balance {
+            background-color: blue;
+        }
+
+        .form {
+            margin-bottom: 15px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: black;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        table th,
+        table td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .delete-btn {
+            background-color: red;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>Expense Tracker</h1>
+
+        <!-- balance section -->
+        <div class="balance-box">
+
+            <div class="card income">
+                <h2>Income</h2>
+                <p id="income">&#8377;0</p>
+            </div>
+
+            <div class="card expense">
+                <h2>Expense</h2>
+                <p id="expense">&#8377;0</p>
+            </div>
+
+            <div class="card balance">
+                <h2>Balance</h2>
+                <p id="balance">&#8377;0</p>
+            </div>
+        </div>
+        <!-- form -->
+        <div class="form">
+            <input type="text" id="title" placeholder="Enter title">
+        </div>
+
+        <div class="form">
+            <input type="number" id="amount" placeholder="Enter Amount">
+        </div>
+
+        <div class="form">
+            <select id="type">
+                <option value="income">Income</option>
+                <option value="expense">Expense</option>
+            </select>
+        </div>
+
+        <button onclick="addTransaction()">Add Transaction</button>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Amount</th>
+                    <th>Type</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="tablebody"></tbody>
+        </table>
+    </div>
+
+    <script>
+
+        let totalIncome = 0;
+        let totalExpense = 0;
+
+        const addTransaction = () => {
+            let title = document.getElementById('title').value;
+            let amount = Number(document.getElementById("amount").value);
+            let type = document.getElementById("type").value;
+
+            if (title === "" || amount === 0) {
+                alert("please fill all fields")
+            }
+
+            // income expense calculation
+            if (type === 'income') {
+                totalIncome += amount;
+            } else {
+                totalExpense += amount;
+            }
+
+            // balance
+            let balance = totalIncome - totalExpense
+            console.log(totalIncome)
+            console.log(totalExpense)
+            console.log(balance)
+            //upldate ui
+            document.getElementById('income').innerText = "₹" + totalIncome;
+            document.getElementById('expense').innerText = "₹" + totalExpense;
+            document.getElementById('balance').innerText = "₹" + balance;
+
+            // table row
+            let tablebody = document.getElementById("tablebody")
+            let row = document.createElement("tr")
+
+            row.innerHTML = `
+               <td>${title}</td>
+               <td>${amount}</td>
+               <td>${type}</td>
+               <td>
+                <button class ="delete-btn" onclick="deleteRow(this,${amount},'${type}')">Delete</button>
+                </td>
+
+               `;
+
+            tablebody.appendChild(row)
+
+            // clear input
+            document.getElementById("title").value = "";
+            document.getElementById("amount").value = "";
+
+        }
+
+        // delete func
+        const deleteRow = (button, amount, type) => {
+            if (type === 'income') {
+                totalIncome -= amount
+            } else {
+                totalExpense -= amount
+            }
+
+            let balance = totalIncome - totalExpense;
+
+            document.getElementById('income').innerText = "₹" + totalIncome
+            document.getElementById('expense').innerText = "₹" + totalExpense
+            document.getElementById('balance').innerText = "₹" + balance
+
+
+            button.parentElement.parentElement.remove();
+        }
+
+
+
+    </script>
+
+</body>
+
+</html>
